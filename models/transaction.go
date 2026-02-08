@@ -23,3 +23,14 @@ type CheckoutItem struct {
 	ProductID int `json:"product_id"`
 	Quantity  int `json:"quantity"`
 }
+
+type SalesSummary struct {
+	TotalRevenue       int          `json:"total_revenue"`
+	TotalTransaction   int          `json:"total_transaksi"`
+	BestSellingProduct ProductSales `json:"produk_terlaris"`
+}
+
+type ProductSales struct {
+	Name    string `json:"nama"`
+	QtySold int    `json:"qty_terjual"`
+}

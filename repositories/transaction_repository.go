@@ -92,3 +92,44 @@ func (repo *TransactionRepository) CreateTransaction(items []models.CheckoutItem
 
 	return res, nil
 }
+
+func (repo *TransactionRepository) GetTodaySalesSummary() (*models.SalesSummary, error) {
+	var summary models.SalesSummary
+
+	// Total Revenue
+	err := repo.db.QueryRow("SELECT COALESCE(SUM(total_amount), 0) FROM transacts WHERE DATE(created_at) = CURRENT_DATE").Scan(&summary.TotalRevenue)
+	if err != nil {
+		return nil, err
+	}
+
+	// Total Transactions
+	err = repo.db.QueryRow("SELECT COUNT(*) FROM transacts WHERE DATE(created_at) = CURRENT_DATE").Scan(&summary.TotalTransaction)
+	if err != nil {
+		return nil, err
+	}
+
+	// Best Selling Product
+	var productName string
+	var qtySold int
+
+	err = repo.db.QueryRow(`
+		SELECT p.name, SUM(td.quantity) as qty_terjual 
+		FROM transaction_details td 
+		JOIN transacts t ON td.transaction_id = t.id 
+		JOIN products p ON td.product_id = p.id 
+		WHERE DATE(t.created_at) = CURRENT_DATE 
+		GROUP BY p.name 
+		ORDER BY qty_terjual DESC 
+		LIMIT 1
+	`).Scan(&productName, &qtySold)
+
+	if err == sql.ErrNoRows {
+		summary.BestSellingProduct = models.ProductSales{Name: "-", QtySold: 0}
+	} else if err != nil {
+		return nil, err
+	} else {
+		summary.BestSellingProduct = models.ProductSales{Name: productName, QtySold: qtySold}
+	}
+
+	return &summary, nil
+}

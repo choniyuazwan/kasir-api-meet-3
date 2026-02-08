@@ -54,6 +54,7 @@ func main() {
 	transactionHandler := handlers.NewTransactionHandler(transactionService)
 
 	http.HandleFunc("/api/checkout", transactionHandler.Checkout)
+	http.HandleFunc("/api/report/hari-ini", transactionHandler.HandleReportHariIni)
 
 	// localhost:8080/health
 	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
