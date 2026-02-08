@@ -65,15 +65,16 @@ func (repo *TransactionRepository) CreateTransaction(items []models.CheckoutItem
 
 	// insert transaction
 	var transactionID int
-	err = tx.QueryRow("INSERT INTO transactions (total_amount) VALUES ($1) RETURNING ID", totalAmount).Scan(&transactionID)
+	err = tx.QueryRow("INSERT INTO transacts (total_amount) VALUES ($1) RETURNING ID", totalAmount).Scan(&transactionID)
 	if err != nil {
 		return nil, err
 	}
 
 	// insert transaction details
-	for i, detail := range details {
+	for i := range details {
 		details[i].TransactionID = transactionID
-		_, err := tx.Exec("INSERT INTO transaction_details (transaction_id, product_id, quantity, subtotal) VALUES ($1, $2,$3,$4)", transactionID, detail.ProductID, detail.Quantity, detail.Subtotal)
+		_, err = tx.Exec("INSERT INTO transaction_details (transaction_id, product_id, quantity, subtotal) VALUES ($1, $2, $3, $4)",
+			transactionID, details[i].ProductID, details[i].Quantity, details[i].Subtotal)
 		if err != nil {
 			return nil, err
 		}
